@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vishal Nachare | Vishal Nachare Portfolio</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- GSAP for Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0f172a',
+                        accent: '#38bdf8',
+                        secondary: '#818cf8',
+                        dark: '#020617',
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+            cursor: none; /* Custom cursor */
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #38bdf8;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        body:hover .cursor-outline.hovered {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(56, 189, 248, 0.1);
+            border-color: transparent;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Grain Effect */
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Text Scramble Effect Class */
+        .scramble-text {
+            display: inline-block;
+        }
+
+        /* Marquee */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Smooth reveal utility */
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+        
+        .char {
+            display: inline-block;
+            transform-origin: 50% 100%;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-accent selection:text-dark">
+
+    <!-- Custom Cursor Elements -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Grain Overlay -->
+    <div class="grain"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 flex justify-between items-center mix-blend-difference text-white">
+        <a href="#" class="text-2xl font-display font-bold tracking-tighter hover-trigger" data-cursor="logo">
+            VN<span class="text-accent">.</span>
+        </a>
+        
+        <div class="hidden md:flex space-x-8 font-medium text-sm tracking-widest uppercase">
+            <a href="#about" class="hover:text-accent transition-colors hover-trigger">About</a>
+            <a href="#work" class="hover:text-accent transition-colors hover-trigger">Work</a>
+            <a href="#skills" class="hover:text-accent transition-colors hover-trigger">Skills</a>
+            <a href="#contact" class="hover:text-accent transition-colors hover-trigger">Contact</a>
+        </div>
+
+        <button class="md:hidden hover-trigger">
+            <i data-lucide="menu" class="w-8 h-8"></i>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex flex-col justify-center items-center px-6 overflow-hidden">
+        <!-- Background Gradient Orb -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-accent/20 rounded-full blur-[120px] animate-pulse"></div>
+
+        <div class="relative z-10 text-center max-w-5xl">
+            <p class="text-accent font-mono mb-4 opacity-0 hero-elem tracking-widest text-sm md:text-base">WELCOME TO MY PORTFOLIO</p>
+            
+            <h1 class="text-6xl md:text-8xl lg:text-9xl font-display font-bold leading-tight mb-6 tracking-tighter">
+                <div class="overflow-hidden"><span class="inline-block hero-title-line translate-y-full">Vishal</span></div>
+                <div class="overflow-hidden"><span class="inline-block hero-title-line translate-y-full text-transparent bg-clip-text bg-gradient-to-r from-accent to-secondary">Nachare</span></div>
+            </h1>
+
+            <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-12 opacity-0 hero-elem leading-relaxed">
+               Developer focused on building practical websites and Android applications. Uses AI-assisted tools to work efficiently and enhance user experience. Passionate about learning cybersecurity, problem-solving, and real-world projects.
+            </p>
+
+            <div class="flex flex-col md:flex-row gap-6 justify-center opacity-0 hero-elem">
+                <a href="#work" class="group relative px-8 py-4 bg-white text-dark font-bold rounded-full overflow-hidden hover-trigger">
+                    <span class="relative z-10 group-hover:text-white transition-colors duration-300">View Projects</span>
+                    <div class="absolute inset-0 bg-accent transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 ease-out"></div>
+                </a>
+                <a href="#contact" class="px-8 py-4 border border-white/20 rounded-full hover:bg-white/5 transition-colors hover-trigger backdrop-blur-sm">
+                    Contact Me
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+            <span class="text-xs uppercase tracking-widest">Scroll</span>
+            <div class="w-[1px] h-12 bg-gradient-to-b from-white to-transparent"></div>
+        </div>
+    </header>
+
+    <!-- Marquee Strip -->
+    <div class="py-8 border-y border-white/10 bg-white/5 backdrop-blur-md rotate-1 scale-105 z-20 relative">
+        <div class="marquee-container">
+            <div class="marquee-content text-4xl md:text-6xl font-display font-bold text-white/10">
+                Cybersecurity SOC Analyst  • Network Analyst  • HTML • JAVASCRIPT • CSS • REACT • TYPESCRIPT • KOTLIN DSL • TAILWIND • NODE.JS • SEO Analyst • Cybersecurity SOC Analyst  • Network Analyst  • HTML • JAVASCRIPT • CSS • REACT • TYPESCRIPT • TAILWIND • NODE.JS • SEO Analyst •
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-32 px-6 md:px-12 lg:px-24 relative">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">ABOUT ME</h2>
+                <h3 class="text-4xl md:text-5xl font-display font-bold mb-8 leading-tight">
+                    Bridging the gap between <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-accent to-secondary">Ideas & Implementation</span>
+                </h3>
+                <div class="space-y-6 text-gray-400 text-lg leading-relaxed">
+                    <p>
+                        I'm Vishal Nachare, a cybersecurity professional working toward a SOC Analyst role. I'm ISC2 Certified in Cybersecurity (CC), with hands-on lab experience in SIEM monitoring with Splunk, network traffic analysis with Wireshark, and IAM fundamentals.
+                    </p>
+                    <p>
+                        I also build the tools I secure: web apps with React, Node.js and Python (FastAPI), and Android apps in Kotlin. Projects like CyberInspect, a website security scanner, and CryptRoom, an end-to-end encrypted messenger, combine both sides. I use AI-assisted tools to ship faster without cutting corners on security.
+                    </p>
+                </div>
+                
+                <div class="mt-10 grid grid-cols-2 gap-6">
+                    <div class="border-l-2 border-accent pl-4">
+                        <span class="block text-3xl font-bold text-white">9+</span>
+                        <span class="text-sm text-gray-500 uppercase tracking-wider">Real world projects</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Section -->
+    <section id="work" class="py-32 px-6 bg-primary relative overflow-hidden">
+        <!-- Decorative Elements -->
+        <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-accent/5 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <div>
+                    <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">SELECTED WORKS</h2>
+                    <h3 class="text-5xl md:text-6xl font-display font-bold">Featured Projects</h3>
+                </div>
+                <div class="hidden md:block text-right">
+                    <p class="text-gray-400 max-w-xs">A collection of projects that showcase my expertise in frontend development, backend services, and security.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                <!-- GitHub Project: CyberInspect -->
+                <a href="https://github.com/Vishal-byte16/CyberInspect" target="_blank" rel="noopener noreferrer" class="block">
+                  <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger project-card">
+                      <div class="aspect-[3/2] overflow-hidden">
+                          <img src="assets/images/CyberInspect.png" alt="CyberInspect Scanner" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                      </div>
+                      <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                      <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                          <div class="flex gap-2 mb-3">
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Python</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">FastAPI</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">JavaScript</span>
+                          </div>
+                          <h4 class="text-3xl font-display font-bold mb-2">CyberInspect</h4>
+                          <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 line-clamp-2">
+                              A website security assessment platform that checks whether a site is safe to visit or not.
+                          </p>
+                          <div class="mt-6 flex items-center gap-2 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200">
+                              <span class="text-sm font-bold uppercase tracking-wider">View on GitHub</span>
+                              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                          </div>
+                      </div>
+                  </div>
+                </a>
+
+                <!-- GitHub Project: CryptRoom -->
+                <a href="https://github.com/Vishal-byte16/CryptRoom" target="_blank" rel="noopener noreferrer" class="block">
+                  <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger project-card md:mt-20">
+                      <div class="aspect-[3/2] overflow-hidden">
+                          <img src="assets/images/CryptRoom.png" alt="CryptRoom" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                      </div>
+                      <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                      <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                          <div class="flex gap-2 mb-3">
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">TypeScript</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Encryption</span>
+                          </div>
+                          <h4 class="text-3xl font-display font-bold mb-2">CryptRoom</h4>
+                          <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 line-clamp-2">
+                              A minimal, private messaging app for two people. Messages are encrypted in the browser before they leave your device, so the server only relays encrypted data.
+                          </p>
+                          <div class="mt-6 flex items-center gap-2 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200">
+                              <span class="text-sm font-bold uppercase tracking-wider">View on GitHub</span>
+                              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                          </div>
+                      </div>
+                  </div>
+                </a>
+
+                <!-- Project: PDFPrime -->
+                <a href="https://github.com/Vishal-byte16" target="_blank" rel="noopener noreferrer" class="block">
+                  <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger project-card">
+                      <div class="aspect-[3/2] overflow-hidden">
+                          <img src="assets/images/PDFPrime.jpeg" alt="PDFPrime Android App" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                      </div>
+                      <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                      <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                          <div class="flex gap-2 mb-3">
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Android</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Kotlin</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">PDF</span>
+                          </div>
+                          <h4 class="text-3xl font-display font-bold mb-2">PDFPrime</h4>
+                          <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 line-clamp-2">
+                              PDFPrime is an Android application for managing PDFs, including merge, compress, edit, and organize features.
+                              Built using Kotlin with a focus on performance, clean UI, and real-world usability.
+                          </p>
+                          <div class="mt-6 flex items-center gap-2 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200">
+                          </div>
+                      </div>
+                  </div>
+                </a>
+
+                <!-- Project: Orbit Chat -->
+                  <a href="https://github.com/Vishal-byte16/OrbitChatbot" target="_blank" rel="noopener noreferrer" class="block">
+                <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger project-card md:mt-20">
+                    <div class="aspect-[4/3] overflow-hidden">
+                        <img src="assets/images/OrbitChat.jpeg" alt="Orbit Chat" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="flex gap-2 mb-3">
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Mobile</span>
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">React Native</span>
+                        </div>
+                        <h4 class="text-3xl font-display font-bold mb-2">Orbit Chat</h4>
+                        <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 line-clamp-2">
+                            A privacy-focused AI assistant for Android that lets users run powerful Large Language Models (LLMs) directly on their device.
+                        </p>
+                        <div class="mt-6 flex items-center gap-2 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200">
+                            <span class="text-sm font-bold uppercase tracking-wider">View on GitHub</span>
+                              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Home Labs Section -->
+    <section id="labs" class="py-32 px-6 bg-primary relative overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <div>
+                    <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">HANDS-ON LABS</h2>
+                    <h3 class="text-5xl md:text-6xl font-display font-bold">Home Labs</h3>
+                </div>
+                <div class="hidden md:block text-right">
+                    <p class="text-gray-400 max-w-xs">Security monitoring and network analysis labs I built to practice real SOC workflows.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Project: Splunk SIEM Home Lab -->
+                <a href="https://github.com/Vishal-byte16" target="_blank" rel="noopener noreferrer" class="block">
+                  <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger lab-card">
+                      <div class="aspect-[3/2] overflow-hidden">
+                          <img src="assets/images/SplunkSIEM.png" alt="Splunk Quick Links" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                      </div>
+                      <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                      <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                          <div class="flex gap-2 mb-3">
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Splunk</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">SPL</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Linux</span>
+                          </div>
+                          <h4 class="text-3xl font-display font-bold mb-2">Splunk SIEM Home Lab</h4>
+                          <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 line-clamp-2">
+                              A Splunk-based SIEM lab for security monitoring and incident analysis. Integrated Linux system logs, performed event correlation with SPL queries, and monitored authentication activity through dashboards and alerts.
+                          </p>
+                          <div class="mt-6 flex items-center gap-2 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200">
+                          </div>
+                      </div>
+                  </div>
+                </a>
+
+                <!-- Project: WireShark HOME LAB :  -->
+                <a href="https://github.com/Vishal-byte16" target="_blank" rel="noopener noreferrer" class="block">
+                  <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger lab-card">
+                      <div class="aspect-[3/2] overflow-hidden">
+                          <img src="assets/images/NetworkSecurity.png" alt="Wireshark packet capture" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                      </div>
+                      <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                      <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                          <div class="flex gap-2 mb-3">
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Python</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Wireshark</span>
+                              <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Nmap</span>
+                          </div>
+                          <h4 class="text-3xl font-display font-bold mb-2">Wireshark HOME LAB - Network Security Monitoring System</h4>
+                          <p class="text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 line-clamp-2">
+                              A real-time network monitoring solution to detect suspicious activities using Wireshark, Nmap, Python and Linux.
+                          </p>
+                          <div class="mt-6 flex items-center gap-2 text-accent opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-200"> 
+                          </div>
+                      </div>
+                  </div>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Reverse Engineering Projects Section -->
+    <section id="reverse" class="py-32 px-6 bg-dark relative overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <div>
+                    <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">REVERSE ENGINEERING</h2>
+                    <h3 class="text-5xl md:text-6xl font-display font-bold">Reverse Engineering Projects</h3>
+                </div>
+                 <div class="hidden md:block text-right">
+                    <p class="text-gray-400 max-w-xs">Projects built to understand how popular apps work under the hood.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger re-card">
+                    <div class="aspect-[3/2] overflow-hidden">
+                        <img src="assets/images/YouTube.jpg" alt="YouTube app info" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="flex gap-2 mb-3">
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Reverse Engineering</span>
+                        </div>
+                        <h4 class="text-3xl font-display font-bold mb-2">Youtube-by_Vishal_Nachare</h4>
+                    </div>
+                </div>
+
+                <div class="group relative rounded-3xl overflow-hidden cursor-pointer hover-trigger re-card">
+                    <div class="aspect-[3/2] overflow-hidden">
+                        <img src="assets/images/YTMusic.jpg" alt="YTMusic app info" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    </div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark via-dark/50 to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                    <div class="absolute bottom-0 left-0 p-8 md:p-10 w-full transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="flex gap-2 mb-3">
+                            <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-mono border border-white/10">Reverse Engineering</span>
+                        </div>
+                        <h4 class="text-3xl font-display font-bold mb-2">YTMusic-by Vishal Nachare</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills & Experience -->
+    <section id="skills" class="py-32 px-6 md:px-12 lg:px-24 bg-dark relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+                <!-- Skills -->
+                <div>
+                    <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">EXPERTISE</h2>
+                    <h3 class="text-4xl font-display font-bold mb-12">Tech Stack</h3>
+                    
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-secondary/50 transition-colors group hover-trigger">
+                            <i data-lucide="shield" class="w-8 h-8 text-secondary mb-4 group-hover:scale-110 transition-transform"></i>
+                            <h4 class="text-xl font-bold mb-2">CyberSecurity</h4>
+                            <p class="text-gray-400 text-sm">Splunk, SPL, Wireshark, Nmap, Burp Suite</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-accent/50 transition-colors group hover-trigger">
+                            <i data-lucide="lock" class="w-8 h-8 text-accent mb-4 group-hover:scale-110 transition-transform"></i>
+                            <h4 class="text-xl font-bold mb-2">Security Concepts</h4>
+                            <p class="text-gray-400 text-sm">IAM, Network Security, SIEM, Incident Response, Vulnerability Assessment</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-accent/50 transition-colors group hover-trigger">
+                            <i data-lucide="code-2" class="w-8 h-8 text-accent mb-4 group-hover:scale-110 transition-transform"></i>
+                            <h4 class="text-xl font-bold mb-2">Frontend</h4>
+                            <p class="text-gray-400 text-sm">React, TypeScript, JavaScript, HTML5, CSS, Tailwind CSS</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-secondary/50 transition-colors group hover-trigger">
+                            <i data-lucide="server" class="w-8 h-8 text-secondary mb-4 group-hover:scale-110 transition-transform"></i>
+                            <h4 class="text-xl font-bold mb-2">Backend</h4>
+                            <p class="text-gray-400 text-sm">Node.js, Python, FastAPI</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-accent/50 transition-colors group hover-trigger">
+                            <i data-lucide="smartphone" class="w-8 h-8 text-accent mb-4 group-hover:scale-110 transition-transform"></i>
+                            <h4 class="text-xl font-bold mb-2">Mobile</h4>
+                            <p class="text-gray-400 text-sm">Android, Kotlin</p>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-white/5 border border-white/5 hover:border-secondary/50 transition-colors group hover-trigger">
+                            <i data-lucide="terminal" class="w-8 h-8 text-secondary mb-4 group-hover:scale-110 transition-transform"></i>
+                            <h4 class="text-xl font-bold mb-2">Systems & Tools</h4>
+                            <p class="text-gray-400 text-sm">Linux, Windows Server, Command-line, Git, GitHub</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experience -->
+                <div>
+                    <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">JOURNEY</h2>
+                    <h3 class="text-4xl font-display font-bold mb-12">Experience</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="p-6 rounded-2xl border border-white/5 bg-white/5 hover:bg-white/10 transition-colors hover-trigger">
+                            <div class="flex items-center justify-between space-x-2 mb-2">
+                                <span class="font-bold text-white">SOC Analyst Intern</span>
+                                <span class="font-mono text-xs text-accent">Curerent Working</span>
+                            </div>
+                            <div class="text-gray-400 mb-2">Net Tech India</div>
+                            <p class="text-sm text-gray-500">Selected for a SOC Analyst internship after an interview. The role covers security monitoring and incident analysis.</p>
+                            <a href="assets/offers/NetTechIndia-SOC-Analyst-Offer.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-4 text-accent text-sm font-bold uppercase tracking-wider hover:underline">
+                                View offer letter <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                        <div class="p-6 rounded-2xl border border-white/5 bg-white/5 hover:bg-white/10 transition-colors hover-trigger">
+                            <div class="flex items-center justify-between space-x-2 mb-2">
+                                <span class="font-bold text-white">Cybersecurity &amp; Ethical Hacking Intern</span>
+                                <span class="font-mono text-xs text-secondary">02 Dec 2026 - 01 Jan 2027</span>
+                            </div>
+                            <div class="text-gray-400 mb-2">RabTech Academy</div>
+                            <p class="text-sm text-gray-500">30-day, 100% remote virtual internship with one offer-announcement task and five technical assignments.</p>
+                            <a href="assets/offers/RabTech-Academy-Offer.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 mt-4 text-accent text-sm font-bold uppercase tracking-wider hover:underline">
+                                View offer letter <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Certifications Section -->
+    <section id="certifications" class="py-32 px-6 bg-primary relative overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20">
+                <div>
+                    <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">CREDENTIALS</h2>
+                    <h3 class="text-5xl md:text-6xl font-display font-bold">Certifications</h3>
+                </div>
+                <div class="hidden md:block text-right">
+                    <p class="text-gray-400 max-w-xs">Certificates for my cybersecurity training and practical simulations.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="group rounded-3xl overflow-hidden border border-white/5 bg-white/5 hover-trigger">
+                    <div class="aspect-[4/3] overflow-hidden bg-dark">
+                        <img src="assets/certificates/ISC2-CC.jpg" alt="Certified in Cybersecurity (CC) certificate" class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105">
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-display font-bold mb-1">Certified in Cybersecurity (CC)</h4>
+                        <p class="text-gray-400 text-sm mb-1">(ISC)²</p>
+                        <p class="text-gray-500 text-xs font-mono mb-4">Issued Apr 18, 2026 · Valid 3 years</p>
+                        <a href="assets/certificates/ISC2-CC.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent text-sm font-bold uppercase tracking-wider hover:underline">
+                            View certificate <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="group rounded-3xl overflow-hidden border border-white/5 bg-white/5 hover-trigger">
+                    <div class="aspect-[4/3] overflow-hidden bg-dark">
+                        <img src="assets/certificates/Cisco-Junior-Cybersecurity-Analyst.jpg" alt="Junior Cybersecurity Analyst Career Path certificate" class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105">
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-display font-bold mb-1">Junior Cybersecurity Analyst Career Path</h4>
+                        <p class="text-gray-400 text-sm mb-1">Cisco Networking Academy</p>
+                        <p class="text-gray-500 text-xs font-mono mb-4">Completed Feb 08, 2025</p>
+                        <a href="assets/certificates/Cisco-Junior-Cybersecurity-Analyst.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent text-sm font-bold uppercase tracking-wider hover:underline">
+                            View certificate <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="group rounded-3xl overflow-hidden border border-white/5 bg-white/5 hover-trigger">
+                    <div class="aspect-[4/3] overflow-hidden bg-dark">
+                        <img src="assets/certificates/TCS-Forage-IAM-Simulation.jpg" alt="Cybersecurity Analyst Job Simulation: IAM certificate" class="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105">
+                    </div>
+                    <div class="p-6">
+                        <h4 class="text-xl font-display font-bold mb-1">Cybersecurity Analyst Job Simulation: IAM</h4>
+                        <p class="text-gray-400 text-sm mb-1">TCS / Forage</p>
+                        <p class="text-gray-500 text-xs font-mono mb-4">Completed Nov 14, 2025</p>
+                        <a href="assets/certificates/TCS-Forage-IAM-Simulation.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-accent text-sm font-bold uppercase tracking-wider hover:underline">
+                            View certificate <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 px-6 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-dark to-primary"></div>
+        
+        <div class="max-w-4xl mx-auto relative z-10 text-center">
+            <h2 class="text-sm font-mono text-accent mb-4 tracking-widest">GET IN TOUCH</h2>
+            <h3 class="text-5xl md:text-7xl font-display font-bold mb-8">Let's build <br> something great.</h3>
+            <p class="text-xl text-gray-400 mb-12 max-w-2xl mx-auto">
+                Have a project in mind? Looking for a partner to help bring your vision to life? Let's talk.
+            </p>
+
+            <form id="contactForm" class="max-w-xl mx-auto space-y-6 text-left">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="group">
+                        <label class="block text-xs font-mono text-gray-500 mb-2 ml-1">NAME</label>
+                        <input type="text" class="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-accent focus:bg-white/10 transition-all hover-trigger" placeholder="your name">
+                    </div>
+                    <div class="group">
+                        <label class="block text-xs font-mono text-gray-500 mb-2 ml-1">EMAIL</label>
+                        <input type="email" class="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-accent focus:bg-white/10 transition-all hover-trigger" placeholder="name@example.com">
+                    </div>
+                </div>
+                <div class="group">
+                    <label class="block text-xs font-mono text-gray-500 mb-2 ml-1">MESSAGE</label>
+                    <textarea rows="4" class="w-full bg-white/5 border border-white/10 rounded-xl px-5 py-4 text-white focus:outline-none focus:border-accent focus:bg-white/10 transition-all hover-trigger" placeholder="Tell me about your project..."></textarea>
+                </div>
+                
+                <div class="text-center pt-4">
+                    <button type="submit" class="group relative inline-flex items-center justify-center px-10 py-5 bg-accent text-dark font-bold rounded-full overflow-hidden hover-trigger transition-transform active:scale-95">
+                        <span class="relative z-10 flex items-center gap-2">
+                            Send Message <i data-lucide="send" class="w-4 h-4"></i>
+                        </span>
+                        <div class="absolute inset-0 bg-white transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-20 flex justify-center gap-8">
+                <a href="https://github.com/Vishal-byte16" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white hover:text-dark transition-all hover-trigger">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                </a>
+                <a href="https://www.linkedin.com/in/vishal-nachare-68b429257/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white hover:text-dark transition-all hover-trigger">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="9" width="3.2" height="12"/><circle cx="4.6" cy="4.6" r="1.9"/><path d="M9.5 9h3.1v1.7c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.6V21h-3.2v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H9.5z"/></svg>
+                </a>
+                <a href="https://wa.me/919987366242" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white hover:text-dark transition-all hover-trigger">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </a>
+                <a href="mailto:vishalnachare955@gmail.com" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white hover:text-dark transition-all hover-trigger">
+                    <i data-lucide="mail" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 border-t border-white/10 text-center">
+        <p class="text-gray-500 text-sm font-mono">
+            &copy; 2026 Vishal Nachare
+        </p>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-white text-dark px-6 py-4 rounded-xl shadow-2xl transform translate-y-32 transition-transform duration-500 z-50 flex items-center gap-3">
+        <i data-lucide="check-circle" class="text-green-500 w-6 h-6"></i>
+        <div>
+            <h4 class="font-bold text-sm">Almost there!</h4>
+            <p class="text-xs text-gray-600">Send the email from your mail app.</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Register ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // --- Custom Cursor Logic ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        const hoverTriggers = document.querySelectorAll('.hover-trigger');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows immediately
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with lag
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hover Effects for Cursor
+        hoverTriggers.forEach(trigger => {
+            trigger.addEventListener('mouseenter', () => {
+                cursorOutline.classList.add('hovered');
+            });
+            trigger.addEventListener('mouseleave', () => {
+                cursorOutline.classList.remove('hovered');
+            });
+        });
+
+        // --- Hero Animations ---
+        const tl = gsap.timeline();
+
+        tl.to('.hero-title-line', {
+            y: 0,
+            duration: 1.5,
+            stagger: 0.2,
+            ease: "power4.out",
+            delay: 0.2
+        })
+        .to('.hero-elem', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            stagger: 0.1,
+            ease: "power2.out"
+        }, "-=1");
+
+        // --- Scroll Animations ---
+
+        // About Section
+        gsap.from("#about img", {
+            scrollTrigger: {
+                trigger: "#about",
+                start: "top 80%",
+            },
+            scale: 1.2,
+            opacity: 0,
+            duration: 1.5,
+            ease: "power3.out"
+        });
+
+        gsap.from("#about .relative > div:first-child", {
+            scrollTrigger: {
+                trigger: "#about",
+                start: "top 80%",
+            },
+            x: 50,
+            opacity: 0,
+            duration: 1.2,
+            delay: 0.2,
+            ease: "power3.out"
+        });
+
+        // Project Cards Stagger
+        gsap.from(".project-card", {
+            scrollTrigger: {
+                trigger: "#work",
+                start: "top 70%",
+            },
+            y: 100,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power3.out"
+        });
+
+        // Home Labs Cards Stagger
+        gsap.from(".lab-card", {
+            scrollTrigger: {
+                trigger: "#labs",
+                start: "top 70%",
+            },
+            y: 100,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power3.out"
+        });
+
+        // Reverse Engineering Cards Stagger
+        gsap.from(".re-card", {
+            scrollTrigger: {
+                trigger: "#reverse",
+                start: "top 70%",
+            },
+            y: 100,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power3.out"
+        });
+
+        // Certifications Stagger
+        gsap.from("#certifications .grid > div", {
+            scrollTrigger: {
+                trigger: "#certifications",
+                start: "top 70%",
+            },
+            y: 80,
+            opacity: 0,
+            duration: 1,
+            stagger: 0.2,
+            ease: "power3.out"
+        });
+
+        // Skills & Experience
+        gsap.from("#skills .grid > div", {
+            scrollTrigger: {
+                trigger: "#skills",
+                start: "top 75%",
+            },
+            y: 50,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: "back.out(1.7)"
+        });
+
+        // --- Text Scramble Effect on Hover ---
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#________';
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += to;
+                    } else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.randomChar();
+                            this.queue[i].char = char;
+                        }
+                        output += `<span class="text-accent">${char}</span>`;
+                    } else {
+                        output += from;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) {
+                    this.resolve();
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+            randomChar() {
+                return this.chars[Math.floor(Math.random() * this.chars.length)];
+            }
+        }
+
+        // Apply scramble to nav links
+        const navLinks = document.querySelectorAll('nav a');
+        navLinks.forEach(link => {
+            const fx = new TextScramble(link);
+            const originalText = link.innerText;
+            
+            link.addEventListener('mouseenter', () => {
+                fx.setText(originalText);
+            });
+        });
+
+        // --- Form Handling: opens the visitor's email app addressed to Gmail ---
+        const CONTACT_EMAIL = 'vishalnachare955@gmail.com';
+        const form = document.getElementById('contactForm');
+        const toast = document.getElementById('toast');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fields = form.querySelectorAll('input, textarea');
+            const name = fields[0].value.trim();
+            const email = fields[1].value.trim();
+            const message = fields[2].value.trim();
+
+            const subject = `Portfolio contact from ${name || 'a visitor'}`;
+            const body = `${message}\n\n---\nFrom: ${name}\nReply to: ${email}`;
+            window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+            // Show a confirmation toast
+            toast.classList.remove('translate-y-32');
+            setTimeout(() => toast.classList.add('translate-y-32'), 3000);
+            form.reset();
+        });
+
+        // --- Dynamic Background Particles (Canvas) ---
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '0';
+        document.body.appendChild(canvas);
+
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.opacity = Math.random() * 0.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+            draw() {
+                ctx.fillStyle = `rgba(56, 189, 248, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+
+    </script>
+</body>
+</html>
